@@ -127,6 +127,28 @@ test('Map resets camera constraints to MapLibre defaults', async () => {
   }
 });
 
+test('Map resets maxBounds to the MapLibre default when the prop is removed', async () => {
+  const root = createRoot(document.createElement('div'));
+  const mapRef = {current: null};
+
+  await act(() => root.render(<Map ref={mapRef} />));
+  await waitForMapLoad(mapRef);
+
+  const map = mapRef.current.getMap();
+  expect(map.getMaxBounds(), 'no bounds by default').toBe(null);
+
+  await act(() => root.render(<Map ref={mapRef} maxBounds={[-10, -20, 30, 40]} />));
+  expect(map.getMaxBounds().toArray(), 'maxBounds is set').toEqual([
+    [-10, -20],
+    [30, 40]
+  ]);
+
+  await act(() => root.render(<Map ref={mapRef} />));
+  expect(map.getMaxBounds(), 'maxBounds is cleared').toBe(null);
+
+  await act(() => root.unmount());
+});
+
 test('Map resets camera constraints when reusing a map', async () => {
   const firstRoot = createRoot(document.createElement('div'));
   const firstMapRef = {current: null};
